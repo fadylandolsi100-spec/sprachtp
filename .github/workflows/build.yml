@@ -1,0 +1,27 @@
+name: Mod bauen
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: FabricMC/fabric-example-mod
+          ref: '26.2'
+          path: base
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - run: |
+          rm -rf base/src
+          unzip -o sprachtp-26.2.zip -d tmp
+          cp -r tmp/sprachtp/. base/
+          cd base
+          chmod +x gradlew
+          ./gradlew build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sprachtp-mod
+          path: base/build/libs/*.jar
